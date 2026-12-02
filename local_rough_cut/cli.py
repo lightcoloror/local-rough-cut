@@ -321,6 +321,30 @@ def retime_srt(plan_path, srt_path, output, reviewed=False):
     return srt
 
 
+def demo_review(output):
+    """Run the existing synthetic demo, then show its boundary and subtitle review."""
+    target = Path(output).expanduser().resolve()
+    demo(target)
+    plan = target / 'plan' / 'plan.json'
+    review(plan, target / 'boundary-review')
+    sample = Path(__file__).resolve().parent.parent / 'examples' / 'synthetic-subtitles.srt'
+    retime_srt(plan, sample, target / 'retimed-subtitles', reviewed=True)
+    summary = {
+        'status': 'technical_demo_completed',
+        'human_playback': 'not_verified',
+        'subtitle_text_review': 'see retimed-subtitles/mapping.json',
+        'synthetic_input_only': True,
+        'plan': 'plan/plan.json',
+        'video': 'render/candidate.mp4',
+        'validation': 'render/validation.json',
+        'boundary_review': 'boundary-review/REVIEW.md',
+        'subtitle': 'retimed-subtitles/candidate.srt',
+        'subtitle_mapping': 'retimed-subtitles/mapping.json',
+    }
+    atomic_write_json(summary, target / 'demo-review.json')
+    return target / 'demo-review.json'
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='本地人工选段粗剪；原片只读，无模型、联网或自动语义删减。')
     sub = parser.add_subparsers(dest='command', required=True)
@@ -333,6 +357,8 @@ def main(argv=None):
     p.add_argument('--output', required=True)
     p.add_argument('--reviewed', action='store_true')
     p = sub.add_parser('demo', help='仅使用自生成合成片跑通整条链')
+    p.add_argument('--output', required=True)
+    p = sub.add_parser('demo-review', help='合成示例：粗剪、切点复核与字幕映射')
     p.add_argument('--output', required=True)
     p = sub.add_parser('review', help='生成原片与成片的开头、接缝和结尾定位')
     p.add_argument('--plan', required=True)
@@ -356,6 +382,8 @@ def main(argv=None):
             result = review(args.plan, args.output, args.radius, args.rendered, args.clips, args.reviewed)
         elif args.command == 'retime-srt':
             result = retime_srt(args.plan, args.srt, args.output, args.reviewed)
+        elif args.command == 'demo-review':
+            result = demo_review(args.output)
         else:
             result = demo(args.output)
         print(json.dumps({'status': 'completed', 'output': str(result)}, ensure_ascii=True))

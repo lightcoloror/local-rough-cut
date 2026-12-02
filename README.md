@@ -4,20 +4,22 @@
 
 这是现有 mvp-video-pipeline 的独立小型提取版，复用选段映射、FFmpeg trim/concat 和统一执行出口。没有 ASR、语言模型或联网调用，不需要整套视频工作流、Obsidian、浏览器或 GPU。它不会决定哪句话应该删除。
 
-当前版本为 `0.2.0rc1`，P1 本地候选，新增公开范围待维护者审核。技术测试记录具体检查项，人工观看与文字复核另行记录。
+本版本以公开的 P1 分支为基础，增加一条合成素材入门路线。技术测试记录具体检查项，人工观看与文字复核另行记录。
 
-## 两分钟跑一个合成示例
+## 运行合成示例
 
 环境：Python 3.11+、FFmpeg/ffprobe 在 PATH 中，FFmpeg 带 `libx264` 和 AAC 编码器。唯一 Python 依赖是 psutil。包内不附 FFmpeg、模型、字体或媒体。
 
+从 GitHub 切到 `codex/demo-review-20261202` 分支下载或克隆本版本。使用本地源码包时，解压后进入含 `rough_cut.py` 的目录。已有 Python 依赖可跳过安装，演示本身离线。
+
 ```sh
-git clone https://github.com/lightcoloror/local-rough-cut.git
-cd local-rough-cut
 python -m pip install -r requirements.txt
-python rough_cut.py demo --output demo-output
+python rough_cut.py demo-review --output demo-review-output
 ```
 
-依赖安装命令仅供缺少依赖的新使用者安装；示例制作本身离线。也可从仓库下载 ZIP 后解压进入目录。`demo-output` 必须不存在。
+打开输出目录中的 `demo-review.json` 查看成果路径，再查阅 `boundary-review/REVIEW.md` 和 `retimed-subtitles/mapping.json`。示例字幕跨过了切口，报告会提示人工检查文字。输出目录必须不存在。任何一步失败时会保留已生成的产物，完成摘要只在所有步骤成功后写入。
+
+只想体验原有剪辑和导出时，运行 `python rough_cut.py demo --output demo-output`。
 
 得到一个 **8 秒 320×240、25 fps 的合成测试源**，保留 `[0.4,2.0)` 与 `[4.0,6.4)`，输出 **4 秒、100 帧**、H.264 + AAC 的候选：
 

@@ -19,4 +19,4 @@ All referenced first-party code uses Apache-2.0. The public baseline LICENSE and
 
 No third-party code, fonts, models, media or binaries are newly bundled. Dependencies remain Python, psutil and external FFmpeg/ffprobe. See `THIRD_PARTY_NOTICES.md`.
 
-The P1 candidate is prepared for owner review. Proposed destination is `lightcoloror/local-rough-cut`, branch `codex/p1-review-srt-20261107`. Publication of this additional scope is pending owner approval.
+P1 is public on `codex/p1-review-srt-20261107` at `fd91474e3e5368fd71aaf2bbba80785efc425adc`; it is not in the default `main` branch at the baseline above. A later onboarding candidate builds on that public branch; see `ONBOARDING-PROVENANCE.md`.
